@@ -23,7 +23,7 @@ python pseudonymisation.py --filename <입력파일.csv> --columns "컬럼1,컬�
 ### 예제
 
 ```bash
-# 기본 사용
+# 기본 사용 (Salt를 임의로 생성)
 python pseudonymisation.py --filename sample_small_1000_utf8.csv --columns "이름,성별,나이"
 
 # Salt 값 지정
@@ -96,7 +96,10 @@ uv pip install -r requirements.txt
 
 ## 보안 고려사항
 
-- Salt 값은 안전하게 관리해야 합니다.
+- `--salt`를 생략하면 실행할 때마다 임의의 Salt를 생성합니다. 같은 결합키를 다시 만들거나 다른 기관과 결합하려면 같은 Salt를 `--salt`로 지정하세요.
+- 사용한 Salt는 `salt.salt`에 평문으로 저장되며 실행할 때마다 덮어씁니다. 안전하게 관리하고 커밋하지 마세요.
+- `결합전문기관_전달용.csv`에는 이름, 휴대폰번호 등 원본 컬럼이 그대로 포함됩니다. 실제 데이터라면 전달 전에 직접 식별정보를 제거하세요.
+- 저장소에 포함된 `*_전달용*.csv`는 이전 버전의 고정 기본 Salt로 생성한 예제이므로 현재 스크립트의 결과와 결합키가 다릅니다.
 - 원본 데이터는 별도로 보관하세요.
 - 결합키는 원래 데이터로 역변환할 수 없습니다.
 

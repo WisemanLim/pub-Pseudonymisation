@@ -8,9 +8,10 @@ import pandas as pd
 # 결합키 생성 알고리즘
 import hashlib
 import base64
+import secrets
 import argparse as argp
 
-_SALT_ = '0123456789abcdef'
+_SALT_ = None # main()에서 --salt 값 또는 임의 생성 값으로 설정
 
 def generateKey2Hexa(name, gender, age):
     # ex) 홍길동01234456789abcdefm56
@@ -58,9 +59,9 @@ def generateKey2HexaColumns(columns = None):
     return value
 
 def main(param=None):
+    global _SALT_ # 선언하지 않으면 지역변수가 되어 --salt 값이 결합키에 반영되지 않음
     filename = param.filename
-    salt = param.salt
-    if (salt is not None): _SALT_ = salt
+    _SALT_ = param.salt or secrets.token_hex(16)
     with open('salt.salt', 'w', encoding='utf-8') as f: f.write(_SALT_)
     merge_key = param.columns
     merge_key = merge_key.split(',')
@@ -104,7 +105,7 @@ def env_args():
 
     parser.add_argument('--filename', required=True, help='Input csv filename(default path=./, ie)sample_small_1000_utf8.csv')
     parser.add_argument('--columns', required=True, default='이름,성별,나이', help='Merge key list : "이름,성별,나이"')
-    parser.add_argument('--salt', required=False, default='0123456789abcdef', help='Input salt value')
+    parser.add_argument('--salt', required=False, help='Input salt value(default: random, saved to salt.salt)')
 
     args = parser.parse_args()
     print("Target File : {filename}, Merging Columns : {columns}".format(filename=args.filename, columns=args.columns))
